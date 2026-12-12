@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Beautiful Memories ❤️</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #100c12;
+    color: white;
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Slideshow container */
+.slideshow {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Blurred background */
+.background {
+    position: absolute;
+    inset: -30px;
+    background-size: cover;
+    background-position: center;
+    filter: blur(35px) brightness(0.35);
+    transform: scale(1.15);
+    transition: background-image 0.6s ease;
+}
+
+/* Main photograph */
+.photo-container {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 35px;
+}
+
+.photo {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    filter: brightness(0.92);
+    animation: zoom 5s ease-in-out forwards;
+}
+
+@keyframes zoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+/* Gradient overlay */
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+        to top,
+        rgba(0,0,0,0.78),
+        rgba(0,0,0,0.05) 65%,
+        rgba(0,0,0,0.2)
+    );
+    pointer-events: none;
+}
+
+/* Caption */
+.caption {
+    position: absolute;
+    z-index: 3;
+    bottom: 15%;
+    left: 20px;
+    right: 20px;
+    text-align: center;
+    animation: fadeUp 1s ease;
+}
+
+.caption h1 {
+    font-size: clamp(25px, 5vw, 48px);
+    font-weight: normal;
+    letter-spacing: 1px;
+    line-height: 1.4;
+    text-shadow: 0 3px 15px rgba(0,0,0,0.7);
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Slide counter */
+.counter {
+    position: absolute;
+    z-index: 5;
+    top: 28px;
+    right: 28px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.85);
+}
+
+/* Navigation */
+.navigation {
+    position: absolute;
+    z-index: 5;
+    bottom: 35px;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+}
+
+.nav-btn {
+    border: 1px solid rgba(255,255,255,0.45);
+    background: rgba(255,255,255,0.12);
+    color: white;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    backdrop-filter: blur(10px);
+    transition: 0.3s;
+}
+
+.nav-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+}
+
+/* Progress bar */
+.progress-container {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 6;
+    background: rgba(255,255,255,0.2);
+}
+
+.progress {
+    height: 100%;
+    width: 0%;
+    background: #ffb6c9;
+    transition: width 0.2s linear;
+}
+
+/* Floating heart */
+.heart {
+    position: absolute;
+    top: 25px;
+    left: 28px;
+    z-index: 5;
+    font-size: 23px;
+    animation: heartbeat 1.8s infinite;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* Mobile adjustments */
+@media(max-width: 600px) {
+    .photo-container {
+        padding: 12px;
+    }
+
+    .caption {
+        bottom: 17%;
+    }
+
+    .caption h1 {
+        font-size: 27px;
+    }
+
+    .navigation {
+        bottom: 28px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="slideshow">
+
+    <div class="background" id="background"></div>
+
+    <div class="photo-container">
+        <img class="photo" id="photo" src="" alt="Our memory">
+    </div>
+
+    <div class="overlay"></div>
+
+    <div class="heart">❤️</div>
+
+    <div class="counter" id="counter">01 / 04</div>
+
+    <div class="caption" id="caption">
+        <h1></h1>
+    </div>
+
+    <div class="navigation">
+
+        <button class="nav-btn" onclick="previousSlide()" aria-label="Previous slide">
+            &#10094;
+        </button>
+
+        <button class="nav-btn" id="playBtn" onclick="togglePlay()" aria-label="Pause slideshow">
+            &#10074;&#10074;
+        </button>
+
+        <button class="nav-btn" onclick="nextSlide()" aria-label="Next slide">
+            &#10095;
+        </button>
+
+    </div>
+
+    <div class="progress-container">
+        <div class="progress" id="progress"></div>
+    </div>
+
+</div>
+
+<script>
+
+/* ======================================
+   ADD YOUR PHOTOGRAPHS HERE
+   Keep photographs inside the images folder.
+====================================== */
+
+const slides = [
+
+    // SLIDE 1 - Wedding wishes
+    {
+        title: "Vanakam Manamakkal ku yenoda valthukal ❤️",
+        image: "images/slide1.jpg"
+    },
+
+    // SLIDE 2 - Your photograph
+    {
+        title: "Ithu than naanu",
+        image: "images/slide2.jpeg"
+    },
+
+    // SLIDE 3 - Her photograph
+    {
+        title: "Ithu than yenoda alu ❤️",
+        image: "images/slide3.jpg"
+    },
+
+    // SLIDE 4 - First official together photo
+    {
+        title: "Our first official together photo ❤️",
+        image: "images/slide4.jpg"
+    },
+
+// SLIDE 4 - First official together photo
+    {
+        title: "Inaintha kaikal",
+        image: "images/slides.jpg"
+    },
+
+    // SLIDE 5 onwards - Together we
+    {
+        title: "Together we ❤️",
+        image: "images/slide5.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide6.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide7.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide8.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide9.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide10.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide11.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide12.jpg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide13.jpg"
+    },
+    {
+        title: "Together we ❤️",
+        image: "images/slide15.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide16.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide17.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide18.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide19.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide20.jpeg"
+    },
+
+    {
+        title: "Together we ❤️",
+        image: "images/slide21.jpeg"
+    }
+
+    // Add more photographs using the same format.
+];
+
+
+/* ======================================
+   SLIDESHOW ENGINE
+====================================== */
+
+let currentSlide = 0;
+let playing = true;
+let timer;
+let progressTimer;
+const slideDuration = 4500;
+
+const photo = document.getElementById("photo");
+const caption = document.getElementById("caption");
+const background = document.getElementById("background");
+const counter = document.getElementById("counter");
+const progress = document.getElementById("progress");
+const playBtn = document.getElementById("playBtn");
+
+
+function showSlide(index) {
+
+    currentSlide = (index + slides.length) % slides.length;
+
+    const slide = slides[currentSlide];
+
+    // Restart image animation
+    photo.style.animation = "none";
+    photo.offsetHeight;
+    photo.style.animation = "zoom 5s ease-in-out forwards";
+
+    // Change photograph
+    photo.src = slide.image;
+
+    // Change blurred background
+    background.style.backgroundImage = `url("${slide.image}")`;
+
+    // Change caption
+    caption.style.animation = "none";
+    caption.offsetHeight;
+    caption.style.animation = "fadeUp 1s ease";
+    caption.querySelector("h1").textContent = slide.title;
+
+    // Update counter
+    counter.textContent =
+        String(currentSlide + 1).padStart(2, "0") +
+        " / " +
+        String(slides.length).padStart(2, "0");
+
+    resetProgress();
+}
+
+
+function nextSlide() {
+    showSlide(currentSlide + 1);
+    if (playing) startAutoplay();
+}
+
+
+function previousSlide() {
+    showSlide(currentSlide - 1);
+    if (playing) startAutoplay();
+}
+
+
+/* ======================================
+   AUTOPLAY
+====================================== */
+
+function startAutoplay() {
+
+    clearInterval(timer);
+
+    timer = setInterval(() => {
+        showSlide(currentSlide + 1);
+    }, slideDuration);
+
+}
+
+
+function stopAutoplay() {
+    clearInterval(timer);
+}
+
+
+function togglePlay() {
+
+    playing = !playing;
+
+    if (playing) {
+        playBtn.innerHTML = "&#10074;&#10074;";
+        startAutoplay();
+    } else {
+        playBtn.innerHTML = "&#9654;";
+        stopAutoplay();
+    }
+
+}
+
+
+/* ======================================
+   PROGRESS BAR
+====================================== */
+
+let progressValue = 0;
+
+function resetProgress() {
+
+    progressValue = 0;
+    progress.style.width = "0%";
+
+    clearInterval(progressTimer);
+
+    if (!playing) return;
+
+    progressTimer = setInterval(() => {
+
+        progressValue += 100 / (slideDuration / 100);
+
+        progress.style.width =
+            Math.min(progressValue, 100) + "%";
+
+    }, 100);
+
+}
+
+
+/* ======================================
+   KEYBOARD NAVIGATION
+====================================== */
+
+document.addEventListener("keydown", (e) => {
+
+    if (e.key === "ArrowRight") nextSlide();
+    if (e.key === "ArrowLeft") previousSlide();
+
+    if (e.code === "Space") {
+        e.preventDefault();
+        togglePlay();
+    }
+
+});
+
+
+/* ======================================
+   MOBILE SWIPE SUPPORT
+====================================== */
+
+let touchStartX = 0;
+
+document.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+}, { passive: true });
+
+document.addEventListener("touchend", (e) => {
+
+    const touchEndX = e.changedTouches[0].screenX;
+    const difference = touchStartX - touchEndX;
+
+    if (Math.abs(difference) > 50) {
+
+        if (difference > 0) {
+            nextSlide();
+        } else {
+            previousSlide();
+        }
+
+    }
+
+}, { passive: true });
+
+
+/* ======================================
+   START SLIDESHOW
+====================================== */
+
+showSlide(0);
+startAutoplay();
+
+</script>
+
+</body>
+</html>
